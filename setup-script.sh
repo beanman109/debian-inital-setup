@@ -4,16 +4,39 @@ set -e
 
 echo "=== Debian Initial Setup Script ==="
 
-# Ensure script is run as root
 if [[ $EUID -ne 0 ]]; then
   echo "Please run this script as root"
   exit 1
 fi
 
-# Prompt user for installation choices (read from terminal)
-echo "Select which components to install:"
-read -rp "Install Docker? (y/n): " install_docker < /dev/tty
-read -rp "Install Node.js and npm? (y/n): " install_node < /dev/tty
+# Default values
+INSTALL_DOCKER=""
+INSTALL_NODE=""
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --docker)
+      INSTALL_DOCKER="y"
+      shift
+      ;;
+    --node)
+      INSTALL_NODE="y"
+      shift
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+# Prompt if not set by arguments
+if [[ -z "$INSTALL_DOCKER" ]]; then
+  read -rp "Install Docker? (y/n): " INSTALL_DOCKER
+fi
+if [[ -z "$INSTALL_NODE" ]]; then
+  read -rp "Install Node.js and npm? (y/n): " INSTALL_NODE
+fi
 
 echo "Updating package lists..."
 apt-get update
@@ -25,8 +48,7 @@ echo "Enabling and starting chrony..."
 systemctl enable chrony
 systemctl start chrony
 
-# Install Docker if chosen
-if [[ "$install_docker" =~ ^[Yy]$ ]]; then
+if [[ "$INSTALL_DOCKER" =~ ^[Yy]$ ]]; then
   echo "Installing Docker..."
   curl -fsSL https://get.docker.com -o get-docker.sh
   sh get-docker.sh
@@ -40,8 +62,7 @@ else
   echo "Skipping Docker and docker-compose installation."
 fi
 
-# Install Node.js and npm if chosen
-if [[ "$install_node" =~ ^[Yy]$ ]]; then
+if [[ "$INSTALL_NODE" =~ ^[Yy]$ ]]; then
   echo "Installing Node.js and npm..."
   apt-get install -y nodejs npm
   echo "Node.js and npm installation complete."
