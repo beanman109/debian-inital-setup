@@ -32,10 +32,18 @@ done
 
 # Prompt if not set by arguments
 if [[ -z "$INSTALL_DOCKER" ]]; then
-  read -rp "Install Docker? (y/n): " INSTALL_DOCKER
+  if [ -t 0 ]; then
+    read -rp "Install Docker? (y/n): " INSTALL_DOCKER
+  else
+    INSTALL_DOCKER="n"
+  fi
 fi
 if [[ -z "$INSTALL_NODE" ]]; then
-  read -rp "Install Node.js and npm? (y/n): " INSTALL_NODE
+  if [ -t 0 ]; then
+    read -rp "Install Node.js and npm? (y/n): " INSTALL_NODE
+  else
+    INSTALL_NODE="n"
+  fi
 fi
 
 echo "Updating package lists..."
