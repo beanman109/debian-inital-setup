@@ -10,6 +10,11 @@ if [[ $EUID -ne 0 ]]; then
   exit 1
 fi
 
+# Prompt user for installation choices
+echo "Select which components to install:"
+read -rp "Install Docker? (y/n): " install_docker
+read -rp "Install Node.js and npm? (y/n): " install_node
+
 echo "Updating package lists..."
 apt-get update
 
@@ -20,22 +25,28 @@ echo "Enabling and starting chrony..."
 systemctl enable chrony
 systemctl start chrony
 
-# Offer Docker installation
-read -p "Do you want to install Docker? (y/n): " install_docker
+# Install Docker if chosen
 if [[ "$install_docker" =~ ^[Yy]$ ]]; then
   echo "Installing Docker..."
   curl -fsSL https://get.docker.com -o get-docker.sh
   sh get-docker.sh
   rm get-docker.sh
   echo "Docker installation complete."
+
+  echo "Installing docker-compose from Debian repository..."
+  apt-get install -y docker-compose
+  echo "docker-compose installation complete."
+else
+  echo "Skipping Docker and docker-compose installation."
 fi
 
-# Offer Node.js and npm installation
-read -p "Do you want to install Node.js and npm from Debian repo? (y/n): " install_node
+# Install Node.js and npm if chosen
 if [[ "$install_node" =~ ^[Yy]$ ]]; then
   echo "Installing Node.js and npm..."
   apt-get install -y nodejs npm
   echo "Node.js and npm installation complete."
+else
+  echo "Skipping Node.js and npm installation."
 fi
 
 echo "=== Setup Complete! ==="
