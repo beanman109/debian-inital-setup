@@ -6,14 +6,14 @@ echo "=== Debian Initial Setup Script ==="
 
 # Ensure script is run as root
 if [[ $EUID -ne 0 ]]; then
-  echo "Please run this script as root (use sudo)"
+  echo "Please run this script as root"
   exit 1
 fi
 
-# Prompt user for installation choices
+# Prompt user for installation choices (read from terminal)
 echo "Select which components to install:"
-read -rp "Install Docker? (y/n): " install_docker
-read -rp "Install Node.js and npm? (y/n): " install_node
+read -rp "Install Docker? (y/n): " install_docker < /dev/tty
+read -rp "Install Node.js and npm? (y/n): " install_node < /dev/tty
 
 echo "Updating package lists..."
 apt-get update
